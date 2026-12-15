@@ -110,6 +110,27 @@
     var trackR = rPeg - ballRadius - pegRadius;
     var prAktiv = pegRadius, kranzAn = true, spitzeRand = 0, speicheIn = 0, spitzeIn = 0;
     var bandEnd = rInner + 0.8 * (R - rInner);
+    function muldenRadius() {
+        var wand = R - ballRadius;
+        var c = Math.cos(SECTOR / 2), s = Math.sin(SECTOR / 2);
+        var rBest = wand;
+        if (kranzAn) {
+            var uP = (ballRadius + prAktiv) * (ballRadius + prAktiv) - rPeg * rPeg * s * s;
+            if (uP > 0) {
+                var rbP = rPeg * c - Math.sqrt(uP);
+                if (rbP > 0 && rbP < rBest) rBest = rbP;
+            }
+        }
+        if (spitzeRand > 1) {
+            var rApe = R - (kranzAn ? pegRadius : 0) - spitzeRand;
+            var uT = ballRadius * ballRadius - rApe * rApe * s * s;
+            if (uT > 0) {
+                var rbT = rApe * c - Math.sqrt(uT);
+                if (rbT > 0 && rbT < rBest) rBest = rbT;
+            }
+        }
+        return rBest;
+    }
     function frischeBallGroesse() {
         var skal = radiusSkalierung();
         var noetig = Math.ceil(R0 * (1 + skal) * 2 + 8);
@@ -135,10 +156,7 @@
         prAktiv = pegRadius * kranzGroesse();
         kranzAn = prAktiv > 0.5;
         spitzeRand = Math.min(randSpitze() * R, 0.40 * R);
-        var wandR = Infinity;
-        if (kranzAn) wandR = rPeg - prAktiv;
-        if (spitzeRand > 1) wandR = Math.min(wandR, R - pegRadius - spitzeRand);
-        trackR = isFinite(wandR) ? (wandR - ballRadius) : (R - ballRadius);
+        trackR = muldenRadius();
         rInner = Math.min(Math.max(innerKreis() * R, 0.05 * R), trackR - ballRadius - 0.02 * R);
         bandEnd = rInner + 0.8 * (R - rInner);
         var kanal = Math.max(10, trackR - rInner - ballRadius);
